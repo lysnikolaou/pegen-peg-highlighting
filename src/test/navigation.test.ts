@@ -32,7 +32,8 @@ function at(document: vscode.TextDocument, line: string, word: string): vscode.P
 
 function locationToString(location: vscode.Location): string {
     const start = location.range.start;
-    return `${vscode.workspace.asRelativePath(location.uri, false)}:${start.line + 1}:${start.character + 1}`;
+    const end = location.range.end;
+    return `${vscode.workspace.asRelativePath(location.uri, false)}:${start.line + 1}:${start.character + 1}-${end.line + 1}:${end.character + 1}`;
 }
 
 function show(locations: vscode.Location[]): string[] {
@@ -88,38 +89,38 @@ suiteSetup(async () => {
 suite('Go to Definition', () => {
     test('finds a rule defined in the same file', async () => {
         const main = await open('main.gram');
-        assert.deepEqual(await definitions(main, at(main, 'start[', 'statements')), ['main.gram:9:1']);
+        assert.deepEqual(await definitions(main, at(main, 'start[', 'statements')), ['main.gram:9:1-9:11']);
     });
 
     test('finds a rule from its definition', async () => {
         const main = await open('main.gram');
-        assert.deepEqual(await definitions(main, at(main, 'statements[', 'statements')), ['main.gram:9:1']);
+        assert.deepEqual(await definitions(main, at(main, 'statements[', 'statements')), ['main.gram:9:1-9:11']);
     });
 
     test('finds a rule defined in an included file', async () => {
         const main = await open('main.gram');
         assert.deepEqual(await definitions(main, at(main, '| assignment', 'assignment')), [
-            'lib/expressions.gram:3:1',
+            'lib/expressions.gram:3:1-3:11',
         ]);
     });
 
     test('finds a rule defined in a file that includes this one', async () => {
         const atoms = await open('lib/atoms.gram');
         assert.deepEqual(await definitions(atoms, at(atoms, 'a=expression', 'expression')), [
-            'lib/expressions.gram:5:1',
+            'lib/expressions.gram:5:1-5:11',
         ]);
     });
 
     test('follows includes across several files', async () => {
         const main = await open('main.gram');
-        assert.deepEqual(await definitions(main, at(main, "| atom ';'", 'atom')), ['lib/atoms.gram:1:1']);
+        assert.deepEqual(await definitions(main, at(main, "| atom ';'", 'atom')), ['lib/atoms.gram:1:1-1:5']);
     });
 
     test('does not mix up grammars that are not connected by includes', async () => {
         const main = await open('main.gram');
         const other = await open('other.gram');
-        assert.deepEqual(await definitions(other, at(other, 'start:', 'statement')), ['other.gram:6:1']);
-        assert.deepEqual(await definitions(main, at(main, 'a=statement+', 'statement')), ['main.gram:10:1']);
+        assert.deepEqual(await definitions(other, at(other, 'start:', 'statement')), ['other.gram:6:1-6:10']);
+        assert.deepEqual(await definitions(main, at(main, 'a=statement+', 'statement')), ['main.gram:10:1-10:10']);
     });
 
     test('finds nothing for tokens', async () => {
@@ -141,13 +142,13 @@ suite('Find All References', () => {
     test('finds every use of a rule across included files', async () => {
         const expressions = await open('lib/expressions.gram');
         assert.deepEqual(await references(expressions, at(expressions, 'expression[', 'expression')), [
-            'lib/atoms.gram:3:13',
-            'lib/expressions.gram:4:20',
-            'lib/expressions.gram:5:1',
-            'lib/expressions.gram:6:16',
-            'lib/expressions.gram:9:25',
-            'lib/expressions.gram:9:9',
-            'main.gram:12:9',
+            'lib/atoms.gram:3:13-3:23',
+            'lib/expressions.gram:4:20-4:30',
+            'lib/expressions.gram:5:1-5:11',
+            'lib/expressions.gram:6:16-6:26',
+            'lib/expressions.gram:9:25-9:35',
+            'lib/expressions.gram:9:9-9:19',
+            'main.gram:12:9-12:19',
         ]);
     });
 
@@ -163,20 +164,20 @@ suite('Find All References', () => {
     test('follows includes across several files', async () => {
         const atoms = await open('lib/atoms.gram');
         assert.deepEqual(await references(atoms, at(atoms, 'atom[', 'atom')), [
-            'lib/atoms.gram:1:1',
-            'lib/expressions.gram:6:7',
-            'lib/expressions.gram:7:7',
-            'main.gram:14:7',
+            'lib/atoms.gram:1:1-1:5',
+            'lib/expressions.gram:6:7-6:11',
+            'lib/expressions.gram:7:7-7:11',
+            'main.gram:14:7-14:11',
         ]);
     });
 
     test('does not mix up grammars that are not connected by includes', async () => {
         const main = await open('main.gram');
         const other = await open('other.gram');
-        assert.deepEqual(await references(main, at(main, 'start[', 'start')), ['main.gram:8:1']);
+        assert.deepEqual(await references(main, at(main, 'start[', 'start')), ['main.gram:8:1-8:6']);
         assert.deepEqual(await references(other, at(other, 'statement:', 'statement')), [
-            'other.gram:5:8',
-            'other.gram:6:1',
+            'other.gram:5:8-5:17',
+            'other.gram:6:1-6:10',
         ]);
     });
 });
@@ -189,19 +190,19 @@ suite('Document Symbols', () => {
                 name: "start",
                 containerName: "",
                 kind: vscode.SymbolKind.Class,
-                location: "main.gram:8:1",
+                location: "main.gram:8:1-8:6",
             },
             {
                 name: "statements",
                 containerName: "",
                 kind: vscode.SymbolKind.Class,
-                location: "main.gram:9:1",
+                location: "main.gram:9:1-9:11",
             },
             {
                 name: "statement",
                 containerName: "",
                 kind: vscode.SymbolKind.Class,
-                location: "main.gram:10:1",
+                location: "main.gram:10:1-10:10",
             }
         ]);
     });
@@ -245,13 +246,13 @@ suite('Keeping up with changes', () => {
             content: 'start: rule_a\nrule_a: NAME\n',
         });
         const name = vscode.workspace.asRelativePath(document.uri, false);
-        assert.deepEqual(await definitions(document, new vscode.Position(0, 7)), [`${name}:2:1`]);
+        assert.deepEqual(await definitions(document, new vscode.Position(0, 7)), [`${name}:2:1-2:7`]);
 
         const edit = new vscode.WorkspaceEdit();
         edit.insert(document.uri, new vscode.Position(1, 0), '\n\n');
         assert.ok(await vscode.workspace.applyEdit(edit));
         await eventually(async () => {
-            assert.deepEqual(await definitions(document, new vscode.Position(0, 7)), [`${name}:4:1`]);
+            assert.deepEqual(await definitions(document, new vscode.Position(0, 7)), [`${name}:4:1-4:7`]);
         });
     });
 
@@ -267,12 +268,12 @@ suite('Keeping up with changes', () => {
 
         await write('thing: NAME\n');
         await eventually(async () => {
-            assert.deepEqual(await definitions(document, thing), ['tmp/included.gram:1:1']);
+            assert.deepEqual(await definitions(document, thing), ['tmp/included.gram:1:1-1:6']);
         });
 
         await write('# moved down\nthing: NAME\n');
         await eventually(async () => {
-            assert.deepEqual(await definitions(document, thing), ['tmp/included.gram:2:1']);
+            assert.deepEqual(await definitions(document, thing), ['tmp/included.gram:2:1-2:6']);
         });
 
         await vscode.workspace.fs.delete(included);
