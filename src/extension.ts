@@ -64,13 +64,11 @@ class RuleProvider implements vscode.DefinitionProvider, vscode.ReferenceProvide
             await this.index.updateDocument(document);
         }
         const symbols: vscode.SymbolInformation[] = [];
-        for (const n of this.index.get(document.uri)?.names ?? []) {
-            if (n.isDefinition) {
-                symbols.push(new vscode.SymbolInformation(
-                    n.name, vscode.SymbolKind.Class, "",
-                    new vscode.Location(document.uri, n.range),
-                ));
-            }
+        for (const n of this.index.get(document.uri)?.definitions ?? []) {
+            symbols.push(new vscode.SymbolInformation(
+                n.name, vscode.SymbolKind.Class, "",
+                new vscode.Location(document.uri, n.range),
+            ));
         }
         return symbols;
     }

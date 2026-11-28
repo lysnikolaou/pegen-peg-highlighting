@@ -190,19 +190,19 @@ suite('Document Symbols', () => {
                 name: "start",
                 containerName: "",
                 kind: vscode.SymbolKind.Class,
-                location: "main.gram:8:1-8:6",
+                location: "main.gram:8:1-8:69",
             },
             {
                 name: "statements",
                 containerName: "",
                 kind: vscode.SymbolKind.Class,
-                location: "main.gram:9:1-9:11",
+                location: "main.gram:9:1-9:47",
             },
             {
                 name: "statement",
                 containerName: "",
                 kind: vscode.SymbolKind.Class,
-                location: "main.gram:10:1-10:10",
+                location: "main.gram:10:1-14:15",
             }
         ]);
     });

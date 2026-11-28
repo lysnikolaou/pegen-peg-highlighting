@@ -2,11 +2,11 @@ import * as assert from 'node:assert/strict';
 import { scanText } from '../scanner.js';
 
 function names(text: string): string[] {
-    return scanText(text).map((n) => `${n.isDefinition ? 'def' : 'ref'} ${n.name}`);
+    return scanText(text).names.map((n) => `${n.isDefinition ? 'def' : 'ref'} ${n.name}`);
 }
 
 function ranges(text: string): string[] {
-    return scanText(text).map(({ name, range: { start, end } }) => {
+    return scanText(text).names.map(({ name, range: { start, end } }) => {
         return `${name} ${start.line}:${start.character}-${end.line}:${end.character}`;
     });
 }
