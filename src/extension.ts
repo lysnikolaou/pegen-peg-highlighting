@@ -60,7 +60,6 @@ class RuleProvider implements vscode.DefinitionProvider, vscode.ReferenceProvide
     private async findSymbols(
         document: vscode.TextDocument,
     ): Promise<vscode.SymbolInformation[]> {
-        await this.index.ready;
         if (!this.index.get(document.uri)) {
             await this.index.updateDocument(document);
         }

@@ -41,14 +41,14 @@ function show(locations: vscode.Location[]): string[] {
         .sort();
 }
 
-function listSymbols(symbols: vscode.SymbolInformation[]): SymbolInfo[] {
+function listSymbols(symbols: vscode.SymbolInformation[] | undefined): SymbolInfo[] | undefined {
     return symbols
-        .map(({ name, containerName, kind, location }) => {
+        ?.map(({ name, containerName, kind, location }) => {
             return {
-                "name": name,
-                "containerName": containerName,
-                "kind": kind,
-                "location": locationToString(location),
+                name,
+                containerName,
+                kind,
+                location: locationToString(location),
             };
         });
 }
@@ -61,7 +61,7 @@ async function references(document: vscode.TextDocument, position: vscode.Positi
     return show(await vscode.commands.executeCommand<vscode.Location[]>('vscode.executeReferenceProvider', document.uri, position));
 }
 
-async function documentSymbols(document: vscode.TextDocument): Promise<SymbolInfo[]> {
+async function documentSymbols(document: vscode.TextDocument): Promise<SymbolInfo[] | undefined> {
     return listSymbols(await vscode.commands.executeCommand<vscode.SymbolInformation[]>('vscode.executeDocumentSymbolProvider', document.uri));
 }
 
@@ -186,24 +186,29 @@ suite('Document Symbols', () => {
         const main = await open('main.gram');
         assert.deepEqual(await documentSymbols(main), [
             {
-                "name": "start",
-                "containerName": "",
-                "kind": vscode.SymbolKind.Class,
-                "location": "main.gram:8:1",
+                name: "start",
+                containerName: "",
+                kind: vscode.SymbolKind.Class,
+                location: "main.gram:8:1",
             },
             {
-                "name": "statements",
-                "containerName": "",
-                "kind": vscode.SymbolKind.Class,
-                "location": "main.gram:9:1",
+                name: "statements",
+                containerName: "",
+                kind: vscode.SymbolKind.Class,
+                location: "main.gram:9:1",
             },
             {
-                "name": "statement",
-                "containerName": "",
-                "kind": vscode.SymbolKind.Class,
-                "location": "main.gram:10:1",
+                name: "statement",
+                containerName: "",
+                kind: vscode.SymbolKind.Class,
+                location: "main.gram:10:1",
             }
         ]);
+    });
+
+    test('finds all document symbols in empty file', async () => {
+        const main = await open('empty.gram');
+        assert.deepEqual(await documentSymbols(main), undefined);
     });
 });
 
