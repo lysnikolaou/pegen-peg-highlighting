@@ -107,7 +107,7 @@ suite('Go to Definition', () => {
     test('finds a rule defined in a file that includes this one', async () => {
         const atoms = await open('lib/atoms.gram');
         assert.deepEqual(await definitions(atoms, at(atoms, 'a=expression', 'expression')), [
-            'lib/expressions.gram:5:1-5:11',
+            'lib/expressions.gram:7:1-7:11',
         ]);
     });
 
@@ -143,12 +143,13 @@ suite('Find All References', () => {
         const expressions = await open('lib/expressions.gram');
         assert.deepEqual(await references(expressions, at(expressions, 'expression[', 'expression')), [
             'lib/atoms.gram:3:13-3:23',
+            'lib/expressions.gram:11:25-11:35',
+            'lib/expressions.gram:11:9-11:19',
             'lib/expressions.gram:4:20-4:30',
-            'lib/expressions.gram:5:1-5:11',
-            'lib/expressions.gram:6:16-6:26',
-            'lib/expressions.gram:9:25-9:35',
-            'lib/expressions.gram:9:9-9:19',
-            'main.gram:12:9-12:19',
+            'lib/expressions.gram:6:9-6:19',
+            'lib/expressions.gram:7:1-7:11',
+            'lib/expressions.gram:8:16-8:26',
+            'main.gram:13:9-13:19',
         ]);
     });
 
@@ -165,9 +166,11 @@ suite('Find All References', () => {
         const atoms = await open('lib/atoms.gram');
         assert.deepEqual(await references(atoms, at(atoms, 'atom[', 'atom')), [
             'lib/atoms.gram:1:1-1:5',
-            'lib/expressions.gram:6:7-6:11',
-            'lib/expressions.gram:7:7-7:11',
-            'main.gram:14:7-14:11',
+            'lib/expressions.gram:8:7-8:11',
+            'lib/expressions.gram:9:7-9:11',
+            'main.gram:15:7-15:11',
+            'main.gram:21:11-21:15',
+            'main.gram:21:28-21:32',
         ]);
     });
 
@@ -202,8 +205,20 @@ suite('Document Symbols', () => {
                 name: "statement",
                 containerName: "",
                 kind: vscode.SymbolKind.Class,
-                location: "main.gram:10:1-14:15",
-            }
+                location: "main.gram:10:1-15:15",
+            },
+            {
+                name: "items_pattern",
+                containerName: "",
+                kind: vscode.SymbolKind.Class,
+                location: "main.gram:17:1-18:29",
+            },
+            {
+                name: "key_value_pattern",
+                containerName: "",
+                kind: vscode.SymbolKind.Class,
+                location: "main.gram:20:1-22:53",
+            },
         ]);
     });
 

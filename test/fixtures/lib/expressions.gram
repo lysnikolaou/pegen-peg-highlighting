@@ -2,6 +2,8 @@
 
 assignment[stmt_ty]:
     | a=NAME '=' b=expression { _PyAST_Assign(a, b, "expression") }
+expressions[asdl_seq*]:
+    | a=expression+ { (asdl_stmt_seq*)_PyPegen_seq_flatten(p, a) }
 expression[expr_ty]:
     | atom '+' expression
     | atom
