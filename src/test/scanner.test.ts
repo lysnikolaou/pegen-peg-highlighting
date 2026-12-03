@@ -1,5 +1,6 @@
 import * as assert from 'node:assert/strict';
 import { scanText } from '../scanner.js';
+import { rangeToString } from '../utils.js';
 
 function names(text: string): string[] {
     return scanText(text).names.map((n) => `${n.isDefinition ? 'def' : 'ref'} ${n.name}`);
@@ -11,7 +12,13 @@ function ranges(text: string): string[] {
     });
 }
 
-suite('scanText', () => {
+function definitions(text: string): string[] {
+    return scanText(text).definitions.map(({name, kind, range, selectionRange}) => {
+        return `${name}, ${kind}, ${rangeToString(range, 0)}, ${rangeToString(selectionRange, 0)}`;
+    })
+}
+
+suite('scanText names', () => {
     test('finds rule definitions and the rules they use', () => {
         assert.deepEqual(names('start: a b\na: NAME\n'), ['def start', 'ref a', 'ref b', 'def a', 'ref NAME']);
     });
@@ -107,5 +114,86 @@ suite('scanText', () => {
 
     test('handles an empty file', () => {
         assert.deepEqual(names(''), []);
+    });
+});
+
+suite('scanText definitions', () => {
+    test('simple rule', () => {
+        const text = 'start: NAME\n'
+        assert.deepEqual(definitions(text), ['start, 4, 0:0-0:11, 0:0-0:5']);
+    });
+
+    test('simple rule with comment', () => {
+        const text = 'start: NAME\n# some comment'
+        assert.deepEqual(definitions(text), ['start, 4, 0:0-0:11, 0:0-0:5']);
+    });
+
+    test('rule with action', () => {
+        const text = 'start[mod_ty]: a=statements { _PyAST_Module(a, p->arena) }\n'
+        assert.deepEqual(definitions(text), ['start, 4, 0:0-0:58, 0:0-0:5']);
+    });
+
+    test('rule with literal', () => {
+        const text = "start: atom ';'\n";
+        assert.deepEqual(definitions(text), ['start, 4, 0:0-0:15, 0:0-0:5']);
+    });
+
+    test('rule with question', () => {
+        const text = 'start: atom?\n'
+        assert.deepEqual(definitions(text), ['start, 4, 0:0-0:12, 0:0-0:5']);
+    });
+
+    test('rule with star', () => {
+        const text = 'start: atom*\n'
+        assert.deepEqual(definitions(text), ['start, 4, 0:0-0:12, 0:0-0:5']);
+    });
+
+    test('rule with plus', () => {
+        const text = 'start: atom+\n'
+        assert.deepEqual(definitions(text), ['start, 4, 0:0-0:12, 0:0-0:5']);
+    });
+
+    test('rule with positive lookahead', () => {
+        const text = 'start: atom &"keyword"\n'
+        assert.deepEqual(definitions(text), ['start, 4, 0:0-0:22, 0:0-0:5']);
+    });
+
+    test('rule with negativ lookahead', () => {
+        const text = 'start: atom !"keyword"\n'
+        assert.deepEqual(definitions(text), ['start, 4, 0:0-0:22, 0:0-0:5']);
+    });
+
+    test('rule with option', () => {
+        const text = 'start: atom ["a" | "b" ]\n'
+        assert.deepEqual(definitions(text), ['start, 4, 0:0-0:24, 0:0-0:5']);
+    });
+
+    test('rule with group', () => {
+        const text = 'start: atom ( a=primary { a } )\n'
+        assert.deepEqual(definitions(text), ['start, 4, 0:0-0:31, 0:0-0:5']);
+    });
+
+    test('rule with alternatives', () => {
+        const text = 'start: atom | primary | NAME\n';
+        assert.deepEqual(definitions(text), ['start, 4, 0:0-0:28, 0:0-0:5']);
+    })
+
+    test('rule with multiple matches', () => {
+        const text = 'start: atom primary\n';
+        assert.deepEqual(definitions(text), ['start, 4, 0:0-0:19, 0:0-0:5']);
+    })
+
+    test('multiline rule', () => {
+        const text = 'statements[stmt_ty] (memo):\n\t| assignment\n\t|a[asdl_stmt_seq*]=expressions { a }\n\t| atom';
+        assert.deepEqual(definitions(text), ['statements, 4, 0:0-3:7, 0:0-0:10']);
+    });
+
+    test('incomplete rule', () => {
+        const text = 'start:\n'
+        assert.deepEqual(definitions(text), ['start, 4, 0:0-0:5, 0:0-0:5']);
+    });
+
+    test('empty file', () => {
+        assert.deepEqual(definitions(''), []);
     });
 });

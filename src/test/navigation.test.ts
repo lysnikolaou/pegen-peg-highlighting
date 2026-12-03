@@ -1,5 +1,6 @@
 import * as assert from 'node:assert/strict';
 import * as vscode from 'vscode';
+import { locationToString, rangeToString } from '../utils';
 
 interface DocumentSymbolInfo {
     name: string;
@@ -28,12 +29,6 @@ function at(document: vscode.TextDocument, line: string, word: string): vscode.P
         }
     }
     assert.fail(`no line contains "${line}"`);
-}
-
-function locationToString(location: vscode.Location): string {
-    const start = location.range.start;
-    const end = location.range.end;
-    return `${vscode.workspace.asRelativePath(location.uri, false)}:${start.line + 1}:${start.character + 1}-${end.line + 1}:${end.character + 1}`;
 }
 
 function show(locations: vscode.Location[]): string[] {
