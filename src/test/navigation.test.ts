@@ -190,34 +190,34 @@ suite('Document Symbols', () => {
         const main = await open('main.gram');
         assert.deepEqual(await documentSymbols(main), [
             {
-                name: "start",
-                containerName: "",
+                name: 'start',
+                containerName: '',
                 kind: vscode.SymbolKind.Class,
-                location: "main.gram:8:1-8:69",
+                location: 'main.gram:8:1-8:69',
             },
             {
-                name: "statements",
-                containerName: "",
+                name: 'statements',
+                containerName: '',
                 kind: vscode.SymbolKind.Class,
-                location: "main.gram:9:1-9:47",
+                location: 'main.gram:9:1-9:47',
             },
             {
-                name: "statement",
-                containerName: "",
+                name: 'statement',
+                containerName: '',
                 kind: vscode.SymbolKind.Class,
-                location: "main.gram:10:1-15:15",
+                location: 'main.gram:10:1-15:15',
             },
             {
-                name: "items_pattern",
-                containerName: "",
+                name: 'items_pattern',
+                containerName: '',
                 kind: vscode.SymbolKind.Class,
-                location: "main.gram:17:1-18:29",
+                location: 'main.gram:17:1-18:29',
             },
             {
-                name: "key_value_pattern",
-                containerName: "",
+                name: 'key_value_pattern',
+                containerName: '',
                 kind: vscode.SymbolKind.Class,
-                location: "main.gram:20:1-22:53",
+                location: 'main.gram:20:1-22:53',
             },
         ]);
     });
