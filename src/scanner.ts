@@ -13,7 +13,7 @@ export interface Name {
 // Finds rule definitions and every identifier that could refer to a rule,
 // skipping over comments, strings, actions, meta directives, rule return types
 // and flags, and the names in named items (`a=expression`).
-export function scanText(text: string): Name[] {
+export function scanText(text: string): { names: Name[], definitions: vscode.DocumentSymbol[] } {
     const lineStarts = [0];
     for (let i = 0; i < text.length; i++) {
         if (text[i] === '\n') {
@@ -30,13 +30,24 @@ export function scanText(text: string): Name[] {
     };
 
     const names: Name[] = [];
-    const push = (start: number, end: number, isDefinition: boolean) => {
-        names.push({ name: text.slice(start, end), range: new vscode.Range(positionAt(start), positionAt(end)), isDefinition });
+    const definitions: vscode.DocumentSymbol[] = [];
+    const push = (start: number, end: number, isDefinition: boolean): Name => {
+        const name = { name: text.slice(start, end), range: new vscode.Range(positionAt(start), positionAt(end)), isDefinition };
+        names.push(name);
+        return name;
     };
+    const pushDefinition = (name: Name, end: number) => {
+        definitions.push(new vscode.DocumentSymbol(
+            name.name, '', vscode.SymbolKind.Class,
+            new vscode.Range(name.range.start, positionAt(end)), name.range,
+        ));
+    }
 
     let inMeta = false;
     let inRuleHeader = false;
     let i = 0;
+    let defName: Name | null = null;
+    let defEnd = 0;
     while (i < text.length) {
         const ch = text[i];
         const atLineStart = i === 0 || text[i - 1] === '\n';
@@ -47,8 +58,13 @@ export function scanText(text: string): Name[] {
             i = skipLine(text, i);
         } else if (ch === "'" || ch === '"') {
             i = skipString(text, i);
+            defEnd = i;
         } else if (ch === '{') {
             i = skipAction(text, i);
+            defEnd = i;
+        } else if (ch === ')' || ch === ']' || ch === '?' || ch === '+' || ch === '*') {
+            i++;
+            defEnd = i;
         } else if (ch === '@' && atLineStart) {
             inMeta = true;
             i++;
@@ -62,7 +78,11 @@ export function scanText(text: string): Name[] {
             const namedItemEnd = matchEnd(NAMED_ITEM_RE, text, i);
             const identifierEnd = matchEnd(IDENTIFIER_RE, text, i);
             if (definitionEnd !== undefined) {
-                push(i, definitionEnd, true);
+                if (defName !== null) {
+                    pushDefinition(defName, defEnd);
+                }
+                defName = push(i, definitionEnd, true);
+                defEnd = definitionEnd;
                 inRuleHeader = true;
                 i = definitionEnd;
             } else if (namedItemEnd !== undefined) {
@@ -70,12 +90,16 @@ export function scanText(text: string): Name[] {
             } else if (identifierEnd !== undefined) {
                 push(i, identifierEnd, false);
                 i = identifierEnd;
+                defEnd = i;
             } else {
                 i++;
             }
         }
     }
-    return names;
+    if (defName !== null) {
+        pushDefinition(defName, defEnd);
+    }
+    return { names, definitions };
 }
 
 function matchEnd(re: RegExp, text: string, start: number): number | undefined {
