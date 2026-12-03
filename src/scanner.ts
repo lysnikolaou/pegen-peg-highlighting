@@ -62,7 +62,7 @@ export function scanText(text: string): { names: Name[], definitions: vscode.Doc
         } else if (ch === '{') {
             i = skipAction(text, i);
             defEnd = i;
-        } else if (ch === '?' || ch === '+' || ch === '*') {
+        } else if (ch === ')' || ch === ']' || ch === '?' || ch === '+' || ch === '*') {
             i++;
             defEnd = i;
         } else if (ch === '@' && atLineStart) {
@@ -82,6 +82,7 @@ export function scanText(text: string): { names: Name[], definitions: vscode.Doc
                     pushDefinition(defName, defEnd);
                 }
                 defName = push(i, definitionEnd, true);
+                defEnd = definitionEnd;
                 inRuleHeader = true;
                 i = definitionEnd;
             } else if (namedItemEnd !== undefined) {
