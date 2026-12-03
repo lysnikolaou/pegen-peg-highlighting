@@ -1,11 +1,11 @@
 import * as assert from 'node:assert/strict';
 import * as vscode from 'vscode';
 
-interface SymbolInfo {
+interface DocumentSymbolInfo {
     name: string;
-    containerName: string;
     kind: vscode.SymbolKind;
-    location: string;
+    range: string;
+    selectionRange: string;
 }
 
 const fixtures = vscode.workspace.workspaceFolders![0]!.uri;
@@ -42,14 +42,14 @@ function show(locations: vscode.Location[]): string[] {
         .sort();
 }
 
-function listSymbols(symbols: vscode.SymbolInformation[] | undefined): SymbolInfo[] | undefined {
+function listSymbols(symbols: vscode.DocumentSymbol[] | undefined): DocumentSymbolInfo[] | undefined {
     return symbols
-        ?.map(({ name, containerName, kind, location }) => {
+        ?.map(({ name, kind, range, selectionRange }) => {
             return {
                 name,
-                containerName,
                 kind,
-                location: locationToString(location),
+                range: rangeToString(range),
+                selectionRange: rangeToString(selectionRange),
             };
         });
 }
@@ -62,8 +62,8 @@ async function references(document: vscode.TextDocument, position: vscode.Positi
     return show(await vscode.commands.executeCommand<vscode.Location[]>('vscode.executeReferenceProvider', document.uri, position));
 }
 
-async function documentSymbols(document: vscode.TextDocument): Promise<SymbolInfo[] | undefined> {
-    return listSymbols(await vscode.commands.executeCommand<vscode.SymbolInformation[]>('vscode.executeDocumentSymbolProvider', document.uri));
+async function documentSymbols(document: vscode.TextDocument): Promise<DocumentSymbolInfo[] | undefined> {
+    return listSymbols(await vscode.commands.executeCommand<vscode.DocumentSymbol[]>('vscode.executeDocumentSymbolProvider', document.uri));
 }
 
 // File watcher and document change events arrive asynchronously, so retry
@@ -191,33 +191,33 @@ suite('Document Symbols', () => {
         assert.deepEqual(await documentSymbols(main), [
             {
                 name: 'start',
-                containerName: '',
                 kind: vscode.SymbolKind.Class,
-                location: 'main.gram:8:1-8:69',
+                range: '8:1-8:69',
+                selectionRange: '8:1-8:6',
             },
             {
                 name: 'statements',
-                containerName: '',
                 kind: vscode.SymbolKind.Class,
-                location: 'main.gram:9:1-9:47',
+                range: '9:1-9:47',
+                selectionRange: '9:1-9:11',
             },
             {
                 name: 'statement',
-                containerName: '',
                 kind: vscode.SymbolKind.Class,
-                location: 'main.gram:10:1-15:15',
+                range: '10:1-15:15',
+                selectionRange: '10:1-10:10',
             },
             {
                 name: 'items_pattern',
-                containerName: '',
                 kind: vscode.SymbolKind.Class,
-                location: 'main.gram:17:1-18:29',
+                range: '17:1-18:29',
+                selectionRange: '17:1-17:14',
             },
             {
                 name: 'key_value_pattern',
-                containerName: '',
                 kind: vscode.SymbolKind.Class,
-                location: 'main.gram:20:1-22:53',
+                range: '20:1-22:53',
+                selectionRange: '20:1-20:18',
             },
         ]);
     });

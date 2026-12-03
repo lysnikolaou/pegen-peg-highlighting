@@ -59,18 +59,11 @@ class RuleProvider implements vscode.DefinitionProvider, vscode.ReferenceProvide
 
     private async findSymbols(
         document: vscode.TextDocument,
-    ): Promise<vscode.SymbolInformation[]> {
+    ): Promise<vscode.SymbolInformation[] | vscode.DocumentSymbol[]> {
         if (!this.index.get(document.uri)) {
             await this.index.updateDocument(document);
         }
-        const symbols: vscode.SymbolInformation[] = [];
-        for (const n of this.index.get(document.uri)?.definitions ?? []) {
-            symbols.push(new vscode.SymbolInformation(
-                n.name, vscode.SymbolKind.Class, "",
-                new vscode.Location(document.uri, n.range),
-            ));
-        }
-        return symbols;
+        return this.index.get(document.uri)?.definitions ?? [];
     }
 }
 

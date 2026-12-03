@@ -13,7 +13,7 @@ export interface Name {
 // Finds rule definitions and every identifier that could refer to a rule,
 // skipping over comments, strings, actions, meta directives, rule return types
 // and flags, and the names in named items (`a=expression`).
-export function scanText(text: string): { names: Name[], definitions: Name[] } {
+export function scanText(text: string): { names: Name[], definitions: vscode.DocumentSymbol[] } {
     const lineStarts = [0];
     for (let i = 0; i < text.length; i++) {
         if (text[i] === '\n') {
@@ -30,14 +30,17 @@ export function scanText(text: string): { names: Name[], definitions: Name[] } {
     };
 
     const names: Name[] = [];
-    const definitions: Name[] = [];
+    const definitions: vscode.DocumentSymbol[] = [];
     const push = (start: number, end: number, isDefinition: boolean): Name => {
         const name = { name: text.slice(start, end), range: new vscode.Range(positionAt(start), positionAt(end)), isDefinition };
         names.push(name);
         return name;
     };
     const pushDefinition = (name: Name, end: number) => {
-        definitions.push({ name: name.name, range: new vscode.Range(name.range.start, positionAt(end)), isDefinition: true });
+        definitions.push(new vscode.DocumentSymbol(
+            name.name, '', vscode.SymbolKind.Class,
+            new vscode.Range(name.range.start, positionAt(end)), name.range,
+        ));
     }
 
     let inMeta = false;

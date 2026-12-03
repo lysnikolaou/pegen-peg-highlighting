@@ -12,7 +12,7 @@ export interface Include {
 export interface GrammarFile {
     uri: vscode.Uri;
     names: Name[];
-    definitions: Name[];
+    definitions: vscode.DocumentSymbol[];
     includes: string[];
 }
 
