@@ -12,6 +12,7 @@ export interface Include {
 export interface GrammarFile {
     uri: vscode.Uri;
     names: Name[];
+    definitions: vscode.DocumentSymbol[];
     includes: string[];
 }
 
@@ -93,7 +94,8 @@ export class GrammarIndex {
     private async set(uri: vscode.Uri, text: string): Promise<void> {
         const includes = parseIncludes(text, uri).map((include) => include.uri);
         const previous = this.files.get(uri.toString())?.includes ?? [];
-        this.files.set(uri.toString(), { uri, names: scanText(text), includes: includes.map(String) });
+        const { names, definitions } = scanText(text);
+        this.files.set(uri.toString(), { uri, names, definitions, includes: includes.map(String) });
         // Included files can live outside the workspace, where findFiles doesn't look.
         // Only try new includes, so that one pointing at a missing file isn't read
         // again on every keystroke.

@@ -18,6 +18,7 @@ CPython's parser. It covers the full syntax used in CPython's
 - **Go to Definition and Find All References** for rules: Cmd/Ctrl+Click a rule to jump
   to its definition, or <kbd>Shift</kbd>+<kbd>F12</kbd> to list every use. Rules defined in
   `@include`d files are found too
+- **Outline and Go to Symbol** in editor (Shift+Cmd/Ctrl+O) for rules
 - **Keywords and soft keywords**: `'if'` and `"match"` are highlighted differently
 - **Tokens** such as `NAME`, `NEWLINE` and `ENDMARKER`
 - **Named items**, including typed ones (`a=expression`, `a[asdl_expr_seq*]=','.NAME+`)
