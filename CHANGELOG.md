@@ -6,6 +6,8 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
+## [0.5.0]
+
 - Outline and Go to Symbol in editor (Shift+Cmd/Ctrl+O) for rules
 
 ## [0.4.0]
